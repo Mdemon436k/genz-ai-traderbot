@@ -1,56 +1,153 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GenZ AI TraderBot</title>
 <style>
-body {
-  margin: 0;
-  padding: 20px;
-  background: #101827;
-  color: white;
-  font-family: Arial, sans-serif;
+*{box-sizing:border-box}
+body{
+ margin:0;background:#08111f;color:white;
+ font-family:Arial,sans-serif;padding:16px
 }
-h1 { color: #00e5a8; text-align: center; }
-.card {
-  background: #1d2a3d;
-  padding: 18px;
-  margin: 15px 0;
-  border-radius: 12px;
+header{text-align:center;padding:15px}
+h1{color:#00e6a0;font-size:25px}
+.sub{color:#91a4ba}
+.card{
+ background:#142238;border:1px solid #263b55;
+ border-radius:14px;padding:16px;margin:14px 0
 }
-button {
-  background: #00c995;
-  color: #071b18;
-  border: 0;
-  padding: 12px;
-  border-radius: 8px;
-  font-weight: bold;
+label{color:#9eb1c9;font-size:13px}
+select,button{
+ padding:12px;border:0;border-radius:8px;
+ font-size:15px
 }
+select{background:#243650;color:white;width:100%;margin-top:8px}
+.row{display:flex;gap:10px;justify-content:space-between}
+.stat{flex:1;background:#20334b;padding:12px;border-radius:10px}
+.green{color:#00e6a0}
+.red{color:#ff6475}
+.timer{font-size:34px;text-align:center;color:#00e6a0;font-weight:bold}
+.actions{display:flex;gap:10px}
+.actions button{flex:1;font-weight:bold}
+.up{background:#00c995;color:#06251d}
+.down{background:#ff586c;color:white}
+canvas{width:100%;height:190px}
+.small{font-size:12px;color:#91a4ba;line-height:1.6}
 </style>
 </head>
 <body>
+
+<header>
 <h1>🤖 GenZ AI TraderBot</h1>
+<div class="sub">CRYPTO • FOREX • GOLD</div>
+</header>
+
 <div class="card">
-  <h2>🌍 Market Dashboard</h2>
-  <p>Crypto • Forex • Gold</p>
+<label>SELECT MARKET</label>
+<select id="pair">
+<option>BTC / USD</option>
+<option>ETH / USD</option>
+<option>BNB / USD</option>
+<option>XRP / USD</option>
+<option>SOL / USD</option>
+</select>
 </div>
+
 <div class="card">
-  <h3>📊 Market Observation</h3>
-  <p>Educational demo only — not a trading signal.</p>
-  <button onclick="alert('Market observation demo')">View Observation</button>
+<div class="row">
+<div class="stat">
+<label>MARKET PRICE</label>
+<h3 id="price">Demo data</h3>
 </div>
+<div class="stat">
+<label>PRICE CHANGE</label>
+<h3 id="change">0.00%</h3>
+</div>
+</div>
+</div>
+
 <div class="card">
-  <h3>🪙 Crypto</h3>
-  <p>Bitcoin • Ethereum • BNB</p>
+<label>📊 MARKET CHART</label>
+<canvas id="chart"></canvas>
+<p class="small">Illustrative demo chart — not live market data.</p>
 </div>
+
 <div class="card">
-  <h3>💱 Forex</h3>
-  <p>USD/MYR • USD/BDT • EUR/USD</p>
+<label>⏱️ OBSERVATION TIMER</label>
+<div class="timer" id="timer">30</div>
+<div class="actions">
+<button class="up" onclick="observe()">START</button>
+<button class="down" onclick="stopTimer()">STOP</button>
 </div>
+</div>
+
 <div class="card">
-  <h3>🥇 Gold</h3>
-  <p>Gold market information</p>
+<h3>📈 MARKET OBSERVATION</h3>
+<p id="status">Press START to begin observation.</p>
+<p class="small">Shows demo price movement only. It does not predict future UP/DOWN movement.</p>
 </div>
+
+<div class="card">
+<h3>🌍 Market Sections</h3>
+<p>🪙 Crypto</p>
+<p>💱 Forex</p>
+<p>🥇 Gold</p>
+<p>🤖 AI Market Learning</p>
+</div>
+
+<script>
+let seconds=30, interval=null;
+let values=[100,101,99,102,101,103,102,104,103,105];
+
+function draw(){
+ const c=document.getElementById("chart");
+ const ctx=c.getContext("2d");
+ c.width=c.clientWidth*2;
+ c.height=380;
+ ctx.scale(2,2);
+ let w=c.clientWidth,h=190;
+ ctx.strokeStyle="#263c56";
+ for(let y=20;y<h;y+=35){
+  ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();
+ }
+ ctx.strokeStyle="#00e6a0";
+ ctx.lineWidth=2;
+ ctx.beginPath();
+ values.forEach((v,i)=>{
+  let x=i*w/(values.length-1);
+  let y=h-20-(v-95)*9;
+  if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+ });
+ ctx.stroke();
+}
+function observe(){
+ if(interval)return;
+ seconds=30;
+ document.getElementById("status").innerText=
+ "Observation started. Waiting 30 seconds...";
+ document.getElementById("timer").innerText=seconds;
+ interval=setInterval(()=>{
+  seconds--;
+  document.getElementById("timer").innerText=seconds;
+  if(seconds<=0){
+   clearInterval(interval);interval=null;
+   document.getElementById("status").innerText=
+   "Demo observation completed. No future prediction is available.";
+  }
+ },1000);
+}
+function stopTimer(){
+ clearInterval(interval);interval=null;
+ document.getElementById("status").innerText="Observation stopped.";
+}
+document.getElementById("pair").addEventListener("change",()=>{
+ document.getElementById("status").innerText="Selected: "+
+ document.getElementById("pair").value;
+});
+draw();
+window.addEventListener("resize",draw);
+</script>
 </body>
 </html>
