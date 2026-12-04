@@ -7,38 +7,38 @@
 <title>GenZ AI TraderBot</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#08111f;color:white;font-family:Arial,sans-serif;padding:16px}
+body{margin:0;padding:15px;background:#08111f;color:white;font-family:Arial}
 header{text-align:center;padding:15px}
-h1{color:#00e6a0;font-size:25px}
-.sub{color:#91a4ba}
+h1{color:#00e6a0}
+.sub,.small{color:#91a4ba}
 .card{background:#142238;border:1px solid #263b55;border-radius:14px;padding:16px;margin:14px 0}
-label{color:#9eb1c9;font-size:13px}
+h2{color:#00e6a0;font-size:19px}
 select,button{padding:12px;border:0;border-radius:8px;font-size:15px}
-select{background:#243650;color:white;width:100%;margin-top:8px}
-.row{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap}
+select{background:#243650;color:white;width:100%}
+button{background:#00c995;color:#06251d;font-weight:bold}
+.row{display:flex;gap:10px;flex-wrap:wrap}
 .stat{flex:1;min-width:120px;background:#20334b;padding:12px;border-radius:10px}
-.green{color:#00e6a0}
-.red{color:#ff6475}
-.timer{font-size:34px;text-align:center;color:#00e6a0;font-weight:bold;margin:14px}
+.item{padding:11px 0;border-bottom:1px solid #263b55}
+.green{color:#00e6a0}.red{color:#ff6475}
+.timer{text-align:center;font-size:36px;color:#00e6a0;margin:15px}
 .actions{display:flex;gap:10px}
-.actions button{flex:1;font-weight:bold}
-.up{background:#00c995;color:#06251d}
-.down{background:#ff586c;color:white}
-canvas{width:100%;height:190px;display:block}
-.small{font-size:12px;color:#91a4ba;line-height:1.6}
-.coin{padding:12px 0;border-bottom:1px solid #263b55}
-footer{text-align:center;color:#91a4ba;font-size:12px;padding:20px}
+.actions button{flex:1}
+.stop{background:#ff586c;color:white}
+canvas{width:100%;height:180px}
+.small{font-size:12px;line-height:1.6}
+footer{text-align:center;color:#91a4ba;padding:20px}
 </style>
 </head>
 <body>
 
 <header>
 <h1>🤖 GenZ AI TraderBot</h1>
-<div class="sub">CRYPTO • FOREX • GOLD • MARKET LEARNING</div>
+<div class="sub">CRYPTO • FOREX • GOLD • AI MARKET</div>
 </header>
 
 <div class="card">
-<label>SELECT MARKET</label>
+<h2>🪙 CRYPTO MARKET</h2>
+<label>Select Coin</label>
 <select id="pair">
 <option value="bitcoin">BTC / USD</option>
 <option value="ethereum">ETH / USD</option>
@@ -46,67 +46,80 @@ footer{text-align:center;color:#91a4ba;font-size:12px;padding:20px}
 <option value="ripple">XRP / USD</option>
 <option value="solana">SOL / USD</option>
 </select>
-</div>
-
-<div class="card">
 <div class="row">
 <div class="stat">
-<label>MARKET PRICE</label>
+<div class="small">MARKET PRICE</div>
 <h3 id="price">Loading...</h3>
 </div>
 <div class="stat">
-<label>24H PRICE CHANGE</label>
+<div class="small">24H CHANGE</div>
 <h3 id="change">--</h3>
 </div>
 </div>
-<p class="small" id="updated">Waiting for market data...</p>
+<div id="cryptoStatus" class="small">Loading Crypto...</div>
+<div id="coinList"></div>
+<button onclick="loadCrypto()">Refresh Crypto</button>
 </div>
 
 <div class="card">
-<h3>🌍 CRYPTO WORLD PRICES</h3>
-<div id="coinList">Loading prices...</div>
-<button onclick="loadPrices()">🔄 Refresh Prices</button>
-<p class="small">Source: CoinGecko public API. Data may be delayed or unavailable.</p>
+<h2>💱 FOREX MARKET</h2>
+<label>Select Currency</label>
+<select id="currency">
+<option value="MYR">USD / MYR</option>
+<option value="BDT">USD / BDT</option>
+<option value="EUR">USD / EUR</option>
+<option value="GBP">USD / GBP</option>
+<option value="JPY">USD / JPY</option>
+<option value="INR">USD / INR</option>
+<option value="SGD">USD / SGD</option>
+<option value="AED">USD / AED</option>
+<option value="SAR">USD / SAR</option>
+</select>
+<div class="stat">
+<div class="small">EXCHANGE RATE</div>
+<h3 id="fxPrice">Loading...</h3>
+</div>
+<p id="fxStatus" class="small">Loading Forex rates...</p>
+<button onclick="loadForex()">Refresh Forex</button>
 </div>
 
 <div class="card">
-<label>📊 MARKET CHART</label>
+<h2>🥇 GOLD MARKET</h2>
+<div class="stat">
+<div class="small">GOLD SPOT PRICE (USD / TROY OUNCE)</div>
+<h2 id="goldPrice">Loading...</h2>
+</div>
+<p id="goldStatus" class="small">Loading Gold price...</p>
+<button onclick="loadGold()">Refresh Gold</button>
+</div>
+
+<div class="card">
+<h2>📊 MARKET CHART</h2>
 <canvas id="chart"></canvas>
-<p class="small">Chart shows prices observed during this session, not future prices.</p>
+<p class="small">Chart uses observed Crypto prices during this session.</p>
 </div>
 
 <div class="card">
-<label>⏱️ OBSERVATION TIMER</label>
+<h2>⏱️ 30 SECOND OBSERVATION</h2>
 <div class="timer" id="timer">30</div>
 <div class="actions">
-<button class="up" id="startBtn" onclick="observe()">START</button>
-<button class="down" onclick="stopTimer()">STOP</button>
+<button onclick="startObserve()" id="startBtn">START</button>
+<button class="stop" onclick="stopObserve()">STOP</button>
 </div>
-</div>
-
-<div class="card">
-<h3>📈 MARKET OBSERVATION</h3>
-<p id="status">Press START to begin a 30-second observation.</p>
-<p class="small">This compares two observed prices. It cannot predict future UP/DOWN movement or guarantee a result.</p>
+<p id="observation">Press START to observe price changes.</p>
+<p class="small">This compares observed prices. It does not predict future market movement.</p>
 </div>
 
 <div class="card">
-<h3>💱 FOREX</h3>
-<p>Currency rates section — coming in the next update.</p>
+<h2>🤖 AI MARKET LEARNING</h2>
+<p>📘 Learn Crypto prices</p>
+<p>📘 Learn Forex exchange rates</p>
+<p>📘 Learn Gold spot prices</p>
+<p>📘 Understand price changes and market risk</p>
+<p class="small">Educational information only. No guaranteed predictions or trading signals.</p>
 </div>
 
-<div class="card">
-<h3>🥇 GOLD</h3>
-<p>Gold price section — coming in the next update.</p>
-</div>
-
-<div class="card">
-<h3>🤖 AI MARKET LEARNING</h3>
-<p>Learn Crypto, Forex, Gold, price changes and risk management.</p>
-<p class="small">Educational dashboard only. Not a trading signal or financial advice.</p>
-</div>
-
-<footer>GenZ AI TraderBot • Educational Dashboard</footer>
+<footer>GenZ AI TraderBot • Learning Dashboard</footer>
 
 <script>
 const coins={
@@ -117,99 +130,123 @@ const coins={
  solana:"Solana"
 };
 
-let prices={};
+let cryptoData={};
 let history={};
+let timer=null;
 let seconds=30;
-let interval=null;
-let startPrice=null;
-let startCoin=null;
+let firstPrice=0;
+let firstCoin="";
 
-async function loadPrices(){
- const updated=document.getElementById("updated");
+async function loadCrypto(){
+ const status=document.getElementById("cryptoStatus");
+ status.textContent="Loading Crypto prices...";
  try{
-  updated.textContent="Loading live prices...";
   const ids=Object.keys(coins).join(",");
   const url="https://api.coingecko.com/api/v3/simple/price?ids="
-   +ids+"&vs_currencies=usd&include_24hr_change=true";
-  const response=await fetch(url);
-  if(!response.ok)throw new Error("API error");
-  const data=await response.json();
-  prices=data;
+  +ids+"&vs_currencies=usd&include_24hr_change=true";
+  const r=await fetch(url);
+  if(!r.ok)throw Error("Crypto API error");
+  cryptoData=await r.json();
 
   for(const id of Object.keys(coins)){
-   if(data[id] && Number.isFinite(data[id].usd)){
+   if(cryptoData[id]){
     if(!history[id])history[id]=[];
-    history[id].push(data[id].usd);
+    history[id].push(cryptoData[id].usd);
     if(history[id].length>40)history[id].shift();
    }
   }
+  showCrypto();
   showSelected();
-  showCoins();
   drawChart();
-  updated.textContent="Last update: "+new Date().toLocaleTimeString();
- }catch(error){
-  updated.textContent="Price unavailable. Please try again later.";
+  status.textContent="Crypto updated: "+new Date().toLocaleTimeString();
+ }catch(e){
+  status.textContent="Crypto unavailable. Try again later.";
  }
 }
 
 function showSelected(){
  const id=document.getElementById("pair").value;
- const item=prices[id];
- if(!item){
-  document.getElementById("price").textContent="Unavailable";
-  document.getElementById("change").textContent="--";
-  return;
- }
+ const d=cryptoData[id];
  document.getElementById("price").textContent=
-  "$"+Number(item.usd).toLocaleString("en-US");
- const change=Number(item.usd_24h_change||0);
+ d?"$"+Number(d.usd).toLocaleString("en-US"):"Unavailable";
  const el=document.getElementById("change");
- el.textContent=(change>=0?"+":"")+change.toFixed(2)+"%";
- el.className=change>=0?"green":"red";
+ if(d){
+  const n=Number(d.usd_24h_change||0);
+  el.textContent=n.toFixed(2)+"%";
+  el.className=n>=0?"green":"red";
+ }else{
+  el.textContent="--";
+ }
 }
 
-function showCoins(){
+function showCrypto(){
  const box=document.getElementById("coinList");
  box.innerHTML="";
  for(const id of Object.keys(coins)){
-  const item=prices[id];
+  const d=cryptoData[id];
   const div=document.createElement("div");
-  div.className="coin";
-  if(!item){
-   div.textContent=coins[id]+": Unavailable";
+  div.className="item";
+  if(d){
+   div.textContent=coins[id]+": $"+
+   Number(d.usd).toLocaleString("en-US");
   }else{
-   const change=Number(item.usd_24h_change||0);
-   const color=change>=0?"green":"red";
-   div.innerHTML="<strong>"+coins[id]+"</strong>"
-    +"<div class='row'><span>$"+Number(item.usd).toLocaleString("en-US")+"</span>"
-    +"<span class='"+color+"'>"+change.toFixed(2)+"%</span></div>";
+   div.textContent=coins[id]+": Unavailable";
   }
   box.appendChild(div);
+ }
+}
+
+async function loadForex(){
+ const status=document.getElementById("fxStatus");
+ status.textContent="Loading Forex...";
+ try{
+  const r=await fetch("https://open.er-api.com/v6/latest/USD");
+  if(!r.ok)throw Error("Forex API error");
+  const d=await r.json();
+  if(d.result!=="success")throw Error("Rate unavailable");
+  const code=document.getElementById("currency").value;
+  const rate=d.rates[code];
+  document.getElementById("fxPrice").textContent=
+   rate? "1 USD = "+Number(rate).toFixed(4)+" "+code:"Unavailable";
+  status.textContent="Rate date: "+d.time_last_update_utc;
+ }catch(e){
+  status.textContent="Forex unavailable. Try again later.";
+  document.getElementById("fxPrice").textContent="Unavailable";
+ }
+}
+
+async function loadGold(){
+ const status=document.getElementById("goldStatus");
+ status.textContent="Loading Gold...";
+ try{
+  const r=await fetch("https://api.gold-api.com/price/XAU");
+  if(!r.ok)throw Error("Gold API error");
+  const d=await r.json();
+  document.getElementById("goldPrice").textContent=
+   "$"+Number(d.price).toLocaleString("en-US");
+  status.textContent="Last update: "+d.updatedAtReadable+
+   " | "+d.updatedAt;
+ }catch(e){
+  document.getElementById("goldPrice").textContent="Unavailable";
+  status.textContent="Gold price unavailable. Try again later.";
  }
 }
 
 function drawChart(){
  const c=document.getElementById("chart");
  const ctx=c.getContext("2d");
- const w=c.clientWidth;
- const h=190;
- c.width=w*2;
- c.height=h*2;
+ const w=c.clientWidth,h=180;
+ c.width=w*2;c.height=h*2;
  ctx.scale(2,2);
  ctx.clearRect(0,0,w,h);
- ctx.strokeStyle="#263c56";
+ ctx.strokeStyle="#263b55";
  for(let y=20;y<h;y+=35){
-  ctx.beginPath();
-  ctx.moveTo(0,y);
-  ctx.lineTo(w,y);
-  ctx.stroke();
+  ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();
  }
- const id=document.getElementById("pair").value;
- const values=history[id]||[];
+ const values=history[document.getElementById("pair").value]||[];
  if(values.length<2){
   ctx.fillStyle="#91a4ba";
-  ctx.font="13px Arial";
-  ctx.fillText("Waiting for price observations...",10,90);
+  ctx.fillText("Waiting for observations...",10,90);
   return;
  }
  const min=Math.min(...values);
@@ -218,77 +255,69 @@ function drawChart(){
  ctx.beginPath();
  values.forEach((v,i)=>{
   const x=10+i*(w-20)/(values.length-1);
-  const y=h-15-((v-min)/range)*(h-30);
-  if(i===0)ctx.moveTo(x,y);
-  else ctx.lineTo(x,y);
+  const y=h-15-(v-min)/range*(h-30);
+  if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
  });
- ctx.strokeStyle="#00e6a0";
- ctx.lineWidth=2;
- ctx.stroke();
+ ctx.strokeStyle="#00e6a0";ctx.lineWidth=2;ctx.stroke();
 }
 
-function observe(){
- if(interval)return;
+async function startObserve(){
+ if(timer)return;
  const id=document.getElementById("pair").value;
- if(!prices[id]){
-  document.getElementById("status").textContent=
-   "Price unavailable. Refresh prices first.";
+ if(!cryptoData[id]){
+  document.getElementById("observation").textContent=
+  "Crypto price unavailable. Refresh first.";
   return;
  }
- startCoin=id;
- startPrice=prices[id].usd;
+ firstCoin=id;
+ firstPrice=cryptoData[id].usd;
  seconds=30;
  document.getElementById("timer").textContent=seconds;
- document.getElementById("status").textContent=
-  "Observation started. Comparing prices after 30 seconds...";
  document.getElementById("startBtn").disabled=true;
-
- interval=setInterval(async()=>{
+ document.getElementById("observation").textContent=
+ "Observing price. Please wait 30 seconds...";
+ timer=setInterval(async()=>{
   seconds--;
   document.getElementById("timer").textContent=seconds;
   if(seconds<=0){
-   clearInterval(interval);
-   interval=null;
-   await loadPrices();
+   clearInterval(timer);timer=null;
+   await loadCrypto();
    document.getElementById("startBtn").disabled=false;
-   const latest=prices[startCoin];
-   if(latest){
-    const difference=latest.usd-startPrice;
-    const percent=(difference/startPrice)*100;
-    let movement="Unchanged";
-    if(difference>0)movement="Increased";
-    if(difference<0)movement="Decreased";
-    document.getElementById("status").textContent=
-     "Observed movement: "+movement+
-     ". Change: "+percent.toFixed(4)+
-     "%. This is a past price comparison, not a prediction.";
+   if(cryptoData[firstCoin]){
+    const now=cryptoData[firstCoin].usd;
+    const pct=(now-firstPrice)/firstPrice*100;
+    document.getElementById("observation").textContent=
+    "Observed change: "+pct.toFixed(4)+
+    "%. This is a past price comparison, not a prediction.";
    }else{
-    document.getElementById("status").textContent=
-     "Could not retrieve the second price.";
+    document.getElementById("observation").textContent=
+    "Second price unavailable.";
    }
   }
  },1000);
 }
 
-function stopTimer(){
- if(interval){
-  clearInterval(interval);
-  interval=null;
-  document.getElementById("startBtn").disabled=false;
+function stopObserve(){
+ if(timer){
+  clearInterval(timer);timer=null;
   document.getElementById("timer").textContent="Stopped";
-  document.getElementById("status").textContent="Observation stopped.";
+  document.getElementById("startBtn").disabled=false;
+  document.getElementById("observation").textContent="Observation stopped.";
  }
 }
 
 document.getElementById("pair").addEventListener("change",()=>{
- showSelected();
- drawChart();
- document.getElementById("status").textContent=
-  "Selected: "+document.getElementById("pair").value;
+ showSelected();drawChart();
 });
+document.getElementById("currency").addEventListener("change",loadForex);
 
-loadPrices();
-setInterval(loadPrices,60000);
+loadCrypto();
+loadForex();
+loadGold();
+
+setInterval(loadCrypto,60000);
+setInterval(loadForex,300000);
+setInterval(loadGold,60000);
 window.addEventListener("resize",drawChart);
 </script>
 </body>
