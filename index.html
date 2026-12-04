@@ -1,21 +1,21 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GenZ AI TraderBot</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:15px;background:#08111f;color:white;font-family:Arial}
-header{text-align:center;padding:15px}
-h1{color:#00e6a0}
+body{margin:0;padding:12px;background:#08111f;color:white;font-family:Arial,sans-serif}
+header{text-align:center;padding:16px}
+h1,h2{color:#00e6a0}
+h1{font-size:25px}
+h2{font-size:19px}
 .sub,.small{color:#91a4ba}
 .card{background:#142238;border:1px solid #263b55;border-radius:14px;padding:16px;margin:14px 0}
-h2{color:#00e6a0;font-size:19px}
-select,button{padding:12px;border:0;border-radius:8px;font-size:15px}
-select{background:#243650;color:white;width:100%}
-button{background:#00c995;color:#06251d;font-weight:bold}
+select,input{padding:12px;border:1px solid #354963;border-radius:8px;background:#243650;color:white;width:100%;margin:7px 0}
+button{padding:12px;border:0;border-radius:8px;background:#00c995;color:#06251d;font-weight:bold;margin:5px 3px;cursor:pointer}
 .row{display:flex;gap:10px;flex-wrap:wrap}
 .stat{flex:1;min-width:120px;background:#20334b;padding:12px;border-radius:10px}
 .item{padding:11px 0;border-bottom:1px solid #263b55}
@@ -26,6 +26,7 @@ button{background:#00c995;color:#06251d;font-weight:bold}
 .stop{background:#ff586c;color:white}
 canvas{width:100%;height:180px}
 .small{font-size:12px;line-height:1.6}
+.answer{color:#00e6a0;line-height:1.7;white-space:pre-wrap}
 footer{text-align:center;color:#91a4ba;padding:20px}
 </style>
 </head>
@@ -74,6 +75,10 @@ footer{text-align:center;color:#91a4ba;padding:20px}
 <option value="SGD">USD / SGD</option>
 <option value="AED">USD / AED</option>
 <option value="SAR">USD / SAR</option>
+<option value="THB">USD / THB</option>
+<option value="IDR">USD / IDR</option>
+<option value="PHP">USD / PHP</option>
+<option value="PKR">USD / PKR</option>
 </select>
 <div class="stat">
 <div class="small">EXCHANGE RATE</div>
@@ -112,10 +117,19 @@ footer{text-align:center;color:#91a4ba;padding:20px}
 
 <div class="card">
 <h2>🤖 AI MARKET LEARNING</h2>
-<p>📘 Learn Crypto prices</p>
-<p>📘 Learn Forex exchange rates</p>
-<p>📘 Learn Gold spot prices</p>
-<p>📘 Understand price changes and market risk</p>
+<p>Crypto, Forex, Gold ও Trading সম্পর্কে প্রশ্ন করো।</p>
+<input id="aiQuestion" placeholder="প্রশ্ন লেখো...">
+<button onclick="learnMarket()">শিখুন</button>
+<p id="aiAnswer" class="answer">এখানে উত্তর দেখা যাবে।</p>
+</div>
+
+<div class="card">
+<h2>📚 MARKET EDUCATION</h2>
+<p>📘 Crypto: ডিজিটাল সম্পদের বাজার।</p>
+<p>📘 Forex: বিভিন্ন দেশের মুদ্রা বিনিময়ের বাজার।</p>
+<p>📘 Gold: সোনার বাজার।</p>
+<p>📘 Candlestick: নির্দিষ্ট সময়ের দামের তথ্যের চার্ট।</p>
+<p>📘 Risk Management: বাজারের ঝুঁকি বোঝার শিক্ষা।</p>
 <p class="small">Educational information only. No guaranteed predictions or trading signals.</p>
 </div>
 
@@ -142,8 +156,7 @@ async function loadCrypto(){
  status.textContent="Loading Crypto prices...";
  try{
   const ids=Object.keys(coins).join(",");
-  const url="https://api.coingecko.com/api/v3/simple/price?ids="
-  +ids+"&vs_currencies=usd&include_24hr_change=true";
+  const url="https://api.coingecko.com/api/v3/simple/price?ids="+ids+"&vs_currencies=usd&include_24hr_change=true";
   const r=await fetch(url);
   if(!r.ok)throw Error("Crypto API error");
   cryptoData=await r.json();
@@ -167,16 +180,13 @@ async function loadCrypto(){
 function showSelected(){
  const id=document.getElementById("pair").value;
  const d=cryptoData[id];
- document.getElementById("price").textContent=
- d?"$"+Number(d.usd).toLocaleString("en-US"):"Unavailable";
+ document.getElementById("price").textContent=d?"$"+Number(d.usd).toLocaleString("en-US"):"Unavailable";
  const el=document.getElementById("change");
  if(d){
   const n=Number(d.usd_24h_change||0);
   el.textContent=n.toFixed(2)+"%";
   el.className=n>=0?"green":"red";
- }else{
-  el.textContent="--";
- }
+ }else{el.textContent="--";}
 }
 
 function showCrypto(){
@@ -186,12 +196,7 @@ function showCrypto(){
   const d=cryptoData[id];
   const div=document.createElement("div");
   div.className="item";
-  if(d){
-   div.textContent=coins[id]+": $"+
-   Number(d.usd).toLocaleString("en-US");
-  }else{
-   div.textContent=coins[id]+": Unavailable";
-  }
+  div.textContent=coins[id]+": "+(d?"$"+Number(d.usd).toLocaleString("en-US"):"Unavailable");
   box.appendChild(div);
  }
 }
@@ -206,8 +211,7 @@ async function loadForex(){
   if(d.result!=="success")throw Error("Rate unavailable");
   const code=document.getElementById("currency").value;
   const rate=d.rates[code];
-  document.getElementById("fxPrice").textContent=
-   rate? "1 USD = "+Number(rate).toFixed(4)+" "+code:"Unavailable";
+  document.getElementById("fxPrice").textContent=rate?"1 USD = "+Number(rate).toFixed(4)+" "+code:"Unavailable";
   status.textContent="Rate date: "+d.time_last_update_utc;
  }catch(e){
   status.textContent="Forex unavailable. Try again later.";
@@ -222,10 +226,9 @@ async function loadGold(){
   const r=await fetch("https://api.gold-api.com/price/XAU");
   if(!r.ok)throw Error("Gold API error");
   const d=await r.json();
-  document.getElementById("goldPrice").textContent=
-   "$"+Number(d.price).toLocaleString("en-US");
-  status.textContent="Last update: "+d.updatedAtReadable+
-   " | "+d.updatedAt;
+  if(!d.price)throw Error("Gold price unavailable");
+  document.getElementById("goldPrice").textContent="$"+Number(d.price).toLocaleString("en-US");
+  status.textContent="Last update: "+(d.updatedAtReadable||"Updated");
  }catch(e){
   document.getElementById("goldPrice").textContent="Unavailable";
   status.textContent="Gold price unavailable. Try again later.";
@@ -249,9 +252,7 @@ function drawChart(){
   ctx.fillText("Waiting for observations...",10,90);
   return;
  }
- const min=Math.min(...values);
- const max=Math.max(...values);
- const range=max-min||1;
+ const min=Math.min(...values),max=Math.max(...values),range=max-min||1;
  ctx.beginPath();
  values.forEach((v,i)=>{
   const x=10+i*(w-20)/(values.length-1);
@@ -265,8 +266,7 @@ async function startObserve(){
  if(timer)return;
  const id=document.getElementById("pair").value;
  if(!cryptoData[id]){
-  document.getElementById("observation").textContent=
-  "Crypto price unavailable. Refresh first.";
+  document.getElementById("observation").textContent="Crypto price unavailable. Refresh first.";
   return;
  }
  firstCoin=id;
@@ -274,8 +274,7 @@ async function startObserve(){
  seconds=30;
  document.getElementById("timer").textContent=seconds;
  document.getElementById("startBtn").disabled=true;
- document.getElementById("observation").textContent=
- "Observing price. Please wait 30 seconds...";
+ document.getElementById("observation").textContent="Observing price. Please wait 30 seconds...";
  timer=setInterval(async()=>{
   seconds--;
   document.getElementById("timer").textContent=seconds;
@@ -286,12 +285,9 @@ async function startObserve(){
    if(cryptoData[firstCoin]){
     const now=cryptoData[firstCoin].usd;
     const pct=(now-firstPrice)/firstPrice*100;
-    document.getElementById("observation").textContent=
-    "Observed change: "+pct.toFixed(4)+
-    "%. This is a past price comparison, not a prediction.";
+    document.getElementById("observation").textContent="Observed change: "+pct.toFixed(4)+"%. This is a past price comparison, not a prediction.";
    }else{
-    document.getElementById("observation").textContent=
-    "Second price unavailable.";
+    document.getElementById("observation").textContent="Second price unavailable.";
    }
   }
  },1000);
@@ -306,6 +302,31 @@ function stopObserve(){
  }
 }
 
+function learnMarket(){
+ const q=document.getElementById("aiQuestion").value.toLowerCase().trim();
+ let a="এই বিষয়ে এখনো তথ্য যোগ করা হয়নি। Crypto, Forex, Gold, Candlestick, Support, Resistance অথবা Risk Management লিখে প্রশ্ন করো।";
+ if(!q){
+  a="প্রথমে একটি প্রশ্ন লেখো।";
+ }else if(q.includes("crypto")||q.includes("bitcoin")){
+  a="Crypto হলো ডিজিটাল সম্পদ। Bitcoin একটি পরিচিত cryptocurrency। এর দাম ওঠানামা করে এবং এতে ঝুঁকি রয়েছে।";
+ }else if(q.includes("forex")||q.includes("currency")){
+  a="Forex হলো এক দেশের মুদ্রার সঙ্গে অন্য দেশের মুদ্রা বিনিময়ের বাজার। যেমন USD/MYR।";
+ }else if(q.includes("gold")){
+  a="Gold হলো সোনা। বিশ্ববাজারে এর দাম বিভিন্ন কারণে ওঠানামা করে।";
+ }else if(q.includes("risk")||q.includes("ঝুঁকি")){
+  a="বাজারে লাভ নিশ্চিত নয়। ঝুঁকি বুঝে শেখা জরুরি।";
+ }else if(q.includes("candle")){
+  a="Candlestick চার্টে Open, High, Low এবং Close দাম দেখানো হয়।";
+ }else if(q.includes("support")){
+  a="Support হলো এমন মূল্যস্তর যেখানে অতীতে দাম থেমে বা ঘুরে দাঁড়াতে দেখা গেছে।";
+ }else if(q.includes("resistance")){
+  a="Resistance হলো এমন মূল্যস্তর যেখানে অতীতে দাম থেমে বা নিচের দিকে ফিরতে দেখা গেছে।";
+ }else if(q.includes("trend")){
+  a="Trend হলো বাজারের সাধারণ দিক—উর্ধ্বমুখী, নিম্নমুখী অথবা পাশের দিকে চলা।";
+ }
+ document.getElementById("aiAnswer").textContent=a;
+}
+
 document.getElementById("pair").addEventListener("change",()=>{
  showSelected();drawChart();
 });
@@ -314,37 +335,10 @@ document.getElementById("currency").addEventListener("change",loadForex);
 loadCrypto();
 loadForex();
 loadGold();
-
 setInterval(loadCrypto,60000);
 setInterval(loadForex,300000);
 setInterval(loadGold,60000);
 window.addEventListener("resize",drawChart);
 </script>
 </body>
-<div style="background:#18212f;color:white;padding:15px;border-radius:12px;margin:15px 0">
-  <h2>🤖 AI Market Learning</h2>
-  <p>Crypto, Forex অথবা Gold সম্পর্কে প্রশ্ন করো।</p>
-  <input id="aiQuestion" placeholder="তোমার প্রশ্ন লেখো..." style="width:95%;padding:12px">
-  <button onclick="learnMarket()" style="padding:10px;margin-top:10px">শিখুন</button>
-  <p id="aiAnswer">এখানে উত্তর দেখা যাবে।</p>
-</div>
-
-<script>
-function learnMarket() {
-  let q = document.getElementById("aiQuestion").value.toLowerCase();
-  let answer = "এই বিষয়ে এখনো আমার শেখার তথ্য নেই। Crypto, Forex, Gold বা Risk Management লিখে প্রশ্ন করো।";
-
-  if (q.includes("crypto") || q.includes("bitcoin")) {
-    answer = "Crypto হলো ডিজিটাল সম্পদ। Bitcoin হলো পরিচিত একটি cryptocurrency। এর দাম ওঠানামা করে এবং ঝুঁকি আছে।";
-  } else if (q.includes("forex") || q.includes("currency")) {
-    answer = "Forex হলো এক দেশের মুদ্রার সঙ্গে অন্য দেশের মুদ্রা বিনিময়ের বাজার। যেমন USD/MYR।";
-  } else if (q.includes("gold")) {
-    answer = "Gold হলো সোনা। বাজারে এর দাম বিভিন্ন কারণে পরিবর্তিত হয়।";
-  } else if (q.includes("risk") || q.includes("ঝুঁকি")) {
-    answer = "বাজারে লাভ নিশ্চিত নয়। ঝুঁকি বুঝে শেখা জরুরি।";
-  }
-
-  document.getElementById("aiAnswer").innerText = answer;
-}
-</script>
 </html>
