@@ -321,4 +321,30 @@ setInterval(loadGold,60000);
 window.addEventListener("resize",drawChart);
 </script>
 </body>
+<div style="background:#18212f;color:white;padding:15px;border-radius:12px;margin:15px 0">
+  <h2>🤖 AI Market Learning</h2>
+  <p>Crypto, Forex অথবা Gold সম্পর্কে প্রশ্ন করো।</p>
+  <input id="aiQuestion" placeholder="তোমার প্রশ্ন লেখো..." style="width:95%;padding:12px">
+  <button onclick="learnMarket()" style="padding:10px;margin-top:10px">শিখুন</button>
+  <p id="aiAnswer">এখানে উত্তর দেখা যাবে।</p>
+</div>
+
+<script>
+function learnMarket() {
+  let q = document.getElementById("aiQuestion").value.toLowerCase();
+  let answer = "এই বিষয়ে এখনো আমার শেখার তথ্য নেই। Crypto, Forex, Gold বা Risk Management লিখে প্রশ্ন করো।";
+
+  if (q.includes("crypto") || q.includes("bitcoin")) {
+    answer = "Crypto হলো ডিজিটাল সম্পদ। Bitcoin হলো পরিচিত একটি cryptocurrency। এর দাম ওঠানামা করে এবং ঝুঁকি আছে।";
+  } else if (q.includes("forex") || q.includes("currency")) {
+    answer = "Forex হলো এক দেশের মুদ্রার সঙ্গে অন্য দেশের মুদ্রা বিনিময়ের বাজার। যেমন USD/MYR।";
+  } else if (q.includes("gold")) {
+    answer = "Gold হলো সোনা। বাজারে এর দাম বিভিন্ন কারণে পরিবর্তিত হয়।";
+  } else if (q.includes("risk") || q.includes("ঝুঁকি")) {
+    answer = "বাজারে লাভ নিশ্চিত নয়। ঝুঁকি বুঝে শেখা জরুরি।";
+  }
+
+  document.getElementById("aiAnswer").innerText = answer;
+}
+</script>
 </html>
